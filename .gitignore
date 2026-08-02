@@ -1,0 +1,26 @@
+# environment
+.env
+.venv/
+venv/
+
+# python
+__pycache__/
+*.pyc
+
+# node
+node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+
+# runtime data
+.cartograph/
+data/
+
+# internal docs/demos, not part of the public repo
+demo/
+docs/
+*.md
+!README.md
+
+# os
+.DS_Store

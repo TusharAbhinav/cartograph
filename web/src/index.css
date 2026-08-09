@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   cartograph — visual identity
+
+   The base theme (background/foreground/card/primary/border/etc.) is
+   shadcn/ui's official "neutral" theme, pulled verbatim from
+   https://ui.shadcn.com/r/colors/neutral.json — not hand-tuned, so it
+   stays in sync with what `shadcn add` generates for any future
+   component. oklch() is shadcn v4's native color format; using it
+   directly (rather than converting to HSL) means these values are
+   byte-for-byte the same ones shadcn's own registry ships.
+
+   cartograph's own additions live in a separate block below: cyan (the
+   one brand accent, used directly — e.g. text-cyan — for things that
+   aren't "primary," like the sparkle icon and code highlighting), rust
+   (groundedness "unverified"), good (groundedness "verified"), and the
+   fixed code-surface pair (code blocks stay dark in both themes, the
+   universal GitHub/VSCode convention).
+   ============================================================ */
+@layer base {
+  :root {
+    /* ---- shadcn "neutral" base theme (light) ---- */
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.985 0 0);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --radius: 0.625rem;
+
+    /* ---- cartograph additions (still HSL; independent of the above) ---- */
+    --cyan: 217 91% 55%;
+    --cyan-bright: 217 91% 60%;
+    --rust: 38 92% 48%;           /* amber — groundedness "unverified" */
+    --good: 142 71% 38%;          /* green — groundedness "verified" */
+    --code-bg: 240 10% 10%;       /* fixed regardless of theme */
+    --code-fg: 40 15% 92%;
+  }
+
+  .dark {
+    /* ---- shadcn "neutral" base theme (dark) ---- */
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: oklch(0.985 0 0);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+
+    /* ---- cartograph additions ---- */
+    --cyan: 217 91% 65%;
+    --cyan-bright: 217 91% 70%;
+    --rust: 38 92% 58%;
+    --good: 142 60% 50%;
+    --code-bg: 240 10% 10%;
+    --code-fg: 40 15% 92%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Scrollbars: thin, matching the page rather than default chrome.
+   --border/--muted-foreground are already complete oklch(...) values (the
+   shadcn theme above), not bare HSL triplets, so they're used directly
+   rather than wrapped in hsl(...) — that wrapping was correct for the old
+   HSL-triplet tokens but is invalid for a variable that already contains
+   its own color function. color-mix() is what applies opacity to a
+   variable in that shape. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-clip: content-box;
+  background-color: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+}
+
+/* Mermaid renders inline SVG; keep it fluid inside its container. */
+.mermaid-host svg { max-width: 100%; height: auto; }
+
+.graticule {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, #000 20%, transparent 78%);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+@keyframes trace {
+  from { stroke-dashoffset: var(--trace-length, 200); }
+  to   { stroke-dashoffset: 0; }
+}
+.trace {
+  stroke-dasharray: var(--trace-length, 200);
+  animation: trace 1.4s ease-out 0.5s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .trace {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,7 +1,3 @@
-// Typed client for the cartograph FastAPI backend. Every type here mirrors
-// a real backend model — if the UI wants a field, it has to exist server-side.
-// In dev, vite proxies /api -> http://localhost:8000 (see vite.config.ts).
-
 const BASE = import.meta.env.VITE_API_BASE ?? "/api"
 
 /** src/cartograph/models.py :: Citation */
@@ -196,6 +192,8 @@ export const api = {
     }),
 
   wiki: () => request<Wiki>("/wiki"),
+
+  retryWiki: () => request<Wiki>("/wiki/retry", { method: "POST" }),
 
   ignore: (repo: string) =>
     request<IgnoreFile>(`/ignore?repo=${encodeURIComponent(repo)}`),

@@ -1,10 +1,8 @@
-import { AlertCircle, GitCommitHorizontal, ShieldCheck, ShieldAlert } from "lucide-react"
+import { AlertCircle, GitCommitHorizontal, RefreshCw, ShieldCheck, ShieldAlert } from "lucide-react"
 import type { Status, WikiPage } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { lastIndexedLabel, repoName } from "@/lib/repo"
-
-// The wiki nav tree. The planner emits a flat page list where hierarchy is
-// just `parent: string | null`, so the tree is derived here, not pre-nested.
+import { Button } from "@/components/ui/button"
 
 interface Props {
   pages: WikiPage[]
@@ -12,9 +10,17 @@ interface Props {
   onSelect: (title: string) => void
   status: Status | null
   failedTitles?: string[]
+  onRetryFailed?: () => void
 }
 
-export function WikiSidebar({ pages, activeTitle, onSelect, status, failedTitles = [] }: Props) {
+export function WikiSidebar({
+  pages,
+  activeTitle,
+  onSelect,
+  status,
+  failedTitles = [],
+  onRetryFailed,
+}: Props) {
   const titles = new Set(pages.map((p) => p.title))
   const childrenOf = (title: string) => pages.filter((p) => p.parent === title)
 
@@ -92,6 +98,17 @@ export function WikiSidebar({ pages, activeTitle, onSelect, status, failedTitles
                 </li>
               ))}
             </ul>
+            {onRetryFailed && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={onRetryFailed}
+                className="mt-2 h-7 w-full gap-1.5 text-[11px]"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Retry failed page{failedTitles.length > 1 ? "s" : ""}
+              </Button>
+            )}
           </div>
         )}
       </div>

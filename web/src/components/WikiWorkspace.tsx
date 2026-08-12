@@ -74,6 +74,36 @@ export function WikiWorkspace({
     if (status?.indexed && wikiState.kind === "idle") void loadWiki()
   }, [status?.indexed, wikiState.kind, loadWiki])
 
+  // Distinct from loadWiki/Resume: a paused build resumes on a plain GET
+  // /wiki, but a build with failed_titles and no pause is treated as
+  // "already built" by the backend's own cache check, so failed pages need
+  // their own endpoint to be regenerated at all.
+  const retryFailedPages = useCallback(async () => {
+    const prev = wikiState.kind === "ready" ? wikiState.wiki : null
+    setWikiState({ kind: "loading" })
+    try {
+      const wiki = await api.retryWiki()
+      setWikiState({ kind: "ready", wiki })
+    } catch (e) {
+      const err = e instanceof ApiError ? e : null
+      toast.error(err?.isUsageLimit ? "Claude usage limit reached" : "Retry failed", {
+        description: err?.isUsageLimit
+          ? (resetTimeLabel(err.resetAt) ?? "Retry once the window resets.")
+          : (err?.message ?? (e instanceof Error ? e.message : "Couldn't retry the page(s).")),
+      })
+      // Restore whatever wiki we had rather than losing it behind a
+      // blocking error screen over a failed retry attempt.
+      if (prev) setWikiState({ kind: "ready", wiki: prev })
+      else
+        setWikiState({
+          kind: "error",
+          message: err?.message ?? "Retry failed",
+          resetAt: err?.resetAt ?? null,
+          usageLimit: err?.isUsageLimit ?? false,
+        })
+    }
+  }, [wikiState])
+
   const wasPaused = useRef(false)
   useEffect(() => {
     const paused = wikiState.kind === "ready" && wikiState.wiki.paused
@@ -140,6 +170,7 @@ export function WikiWorkspace({
             }}
             status={status}
             failedTitles={wiki?.failed_titles}
+            onRetryFailed={retryFailedPages}
           />
         </aside>
 

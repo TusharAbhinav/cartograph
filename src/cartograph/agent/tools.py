@@ -1,7 +1,3 @@
-# src/cartograph/agent/tools.py
-# 5 precise navigation tools over the index layer (store/repo_map/graph),
-# exposed to the agent so it gets exactly what it asks for, not a fuzzy dump.
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,8 +20,6 @@ class ToolContext:
 
 
 class CodeTools:
-    # Each method is a tool the SDK can call.
-
     def __init__(self, ctx: ToolContext):
         self.ctx = ctx
 

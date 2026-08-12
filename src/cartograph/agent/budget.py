@@ -1,7 +1,3 @@
-# src/cartograph/agent/budget.py
-# Detects a subscription usage-limit lockout distinctly from a generic
-# error, and lets a long operation pause and resume.
-
 from __future__ import annotations
 
 import json

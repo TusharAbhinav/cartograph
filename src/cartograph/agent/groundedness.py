@@ -1,7 +1,3 @@
-# src/cartograph/agent/groundedness.py
-# Verifies every citation resolves to real file:line, and flags symbols the
-# model claims exist but don't — over structured fields, not scraped prose.
-
 from __future__ import annotations
 
 import re
@@ -20,7 +16,6 @@ class GroundednessResult:
 
 def verify_citations(citations: list[Citation], valid_files: set[str],
                      file_line_counts: dict[str, int]) -> tuple[list[Citation], list[Citation]]:
-    # Valid means the file exists AND the line is within its length.
     valid_citations = []
     bad_citations = []
 

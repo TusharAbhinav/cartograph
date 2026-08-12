@@ -1,7 +1,3 @@
-# src/cartograph/api/server.py
-# The public door: the frontend calls these endpoints, which call the
-# Orchestrator. Handlers stay thin — parse, one orchestrator call, return.
-
 from __future__ import annotations
 
 import asyncio
@@ -19,7 +15,6 @@ from src.cartograph.api.server_helpers import known_repo_path, write_ignore
 from src.cartograph.ingest.remote import clone_or_update, head_commit, is_git_url
 from src.cartograph.orchestrator import Orchestrator
 
-# Single orchestrator, built at startup, reused across requests.
 _orch: Orchestrator | None = None
 
 
@@ -31,7 +26,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="cartograph", lifespan=lifespan)
 
-# CORS so the web UI (served from a different origin) can call us.
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"],
     allow_methods=["*"], allow_headers=["*"],
@@ -277,6 +271,22 @@ def wiki(resume: bool = True, max_pages: int | None = None):
         ) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Wiki generation failed: {e}") from e
+
+
+@app.post("/wiki/retry")
+def retry_wiki():
+    orch = _require_index()
+    try:
+        return orch.retry_failed_pages()
+    except UsageLimitReached as e:
+        raise HTTPException(
+            status_code=429,
+            detail={"message": str(e), "reset_at": e.reset_at.isoformat() if e.reset_at else None},
+        ) from e
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Wiki retry failed: {e}") from e
 
 
 @app.get("/source")

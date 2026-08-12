@@ -1,7 +1,3 @@
-# src/cartograph/orchestrator.py
-# The pipeline the API calls: index(repo), ask(question), build_wiki().
-# Built once per process, holds the assembled index + agent, reused across requests.
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -10,11 +6,7 @@ from threading import RLock
 
 from src.cartograph.agent.budget import DbResumeStore, ResumeState, UsageLimitReached
 from src.cartograph.agent.runner import AgentRunner, plain_invoke
-
-# agent
 from src.cartograph.agent.tools import CodeTools, ToolContext
-
-# persistence (module 19)
 from src.cartograph.db import Database, RepoRecord
 from src.cartograph.index.graph import CodeGraph, build_graph, extract_imported_names
 from src.cartograph.index.incremental import (
@@ -24,17 +16,11 @@ from src.cartograph.index.incremental import (
     current_head_sha,
 )
 from src.cartograph.index.repo_map import RepoMap, build_repo_map
-
-# index
 from src.cartograph.index.store import CodeVectorStore, VoyageCodeEmbedder
 from src.cartograph.ingest.chunker import chunk_repo
-
-# ingest
 from src.cartograph.ingest.loader import load_repo
 from src.cartograph.models import Answer, Chunk
 from src.cartograph.orchestrator_helpers import page_is_current
-
-# wiki (modules 12-14; module 15 "patterns" is intentionally not wired)
 from src.cartograph.wiki.diagrams import module_dependency_diagram
 from src.cartograph.wiki.pages import OPERATION_NAME, generate_all
 from src.cartograph.wiki.planner import WikiPage, WikiPlan, plan_wiki
@@ -51,8 +37,6 @@ class IndexArtifacts:
 
 
 class Orchestrator:
-    # The single object the API talks to; holds the index + agent for a repo.
-
     def __init__(self, db: Database | None = None, rehydrate: bool = True):
         self.artifacts: IndexArtifacts | None = None
         self.runner: AgentRunner | None = None
@@ -288,7 +272,7 @@ class Orchestrator:
             )
         return self.runner.ask(question, on_event)
 
-    # ---- WIKI FLOW (modules 12-15) ----
+    # ---- WIKI FLOW ----
     def build_wiki(self, resume: bool = True, max_pages: int | None = None) -> dict:
         # generate_all() checkpoints after every page, so calling this again
         # after a pause resumes. Snapshot everything up front: this runs for
@@ -372,6 +356,22 @@ class Orchestrator:
             self.db.save_wiki(record.id, wiki)
         self._adopt_wiki(record, wiki)
         return wiki
+
+    def retry_failed_pages(self) -> dict:
+        # Clears only the cached wiki SUMMARY (wiki_meta/wiki_pages), not the
+        # resume checkpoint, so the next build_wiki() skips every page that's
+        # still in the checkpoint's completed_steps (everything that
+        # succeeded) and regenerates only what's missing — the failed
+        # titles. A no-op if nothing failed.
+        with self._lock:
+            if self.artifacts is None or self.runner is None:
+                raise ValueError("No repo has been indexed yet — call index(repo) first.")
+            record = self.repo_record
+            if record is None or self.wiki is None or not self.wiki.get("failed_titles"):
+                return self.wiki or {}
+            self.db.clear_wiki(record.id, keep_plan=True)
+            self.wiki = None
+        return self.build_wiki(resume=True)
 
     def _adopt_wiki(self, record: RepoRecord | None, wiki: dict) -> None:
         # Cache a finished build only if its repo is still the active one.

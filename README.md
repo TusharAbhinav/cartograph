@@ -51,6 +51,14 @@ references, read a chunk, list structure) over a pre-built index, so it
 retrieves exactly what a question needs instead of dumping context and
 hoping. The same loop backs both `/ask` and wiki-page generation.
 
+## Languages
+
+| | Languages |
+|---|---|
+| **Symbols + call graph + diagrams** | Python, JavaScript, TypeScript/TSX, Go |
+| **Structural chunking only** | Java, Rust, C++, C, Ruby, PHP, Kotlin, Swift, Scala |
+| **Anything else** | still indexed and searchable, chunked generically |
+
 ## Running it
 
 Backend:

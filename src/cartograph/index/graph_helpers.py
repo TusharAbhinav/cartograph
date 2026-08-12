@@ -1,7 +1,3 @@
-# src/cartograph/index/graph_helpers.py
-# Regex-based import/call extraction and symbol resolution used only by
-# graph.py's build_graph(). Kept separate so graph.py reads as the public API.
-
 from __future__ import annotations
 import bisect
 import re

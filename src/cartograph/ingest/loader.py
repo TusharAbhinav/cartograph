@@ -1,7 +1,3 @@
-# src/cartograph/ingest/loader.py
-# Turns a repo (local path or git URL) into source files worth indexing,
-# skipping vendored, binary, generated, and huge files.
-
 from __future__ import annotations
 
 import tempfile
@@ -69,7 +65,6 @@ def detect_language(path: Path) -> str | None:
 
 
 def load_repo(repo: str) -> tuple[list[SourceFile], LoadReport]:
-    # repo may be a local path or a git URL (cloned to a temp dir first).
     if repo.startswith(("http://", "https://", "git@")):
         clone_dir = Path(tempfile.mkdtemp(prefix="cartograph-"))
         GitLoader(repo_path=str(clone_dir), clone_url=repo, branch="master").load()

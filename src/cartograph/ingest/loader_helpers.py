@@ -1,7 +1,3 @@
-# src/cartograph/ingest/loader_helpers.py
-# .cartographignore parsing and the skip-decision logic, used only by
-# loader.py's load_repo().
-
 from __future__ import annotations
 from dataclasses import dataclass
 from fnmatch import fnmatch

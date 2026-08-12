@@ -1,7 +1,3 @@
-# src/cartograph/ingest/parsing_helpers.py
-# Per-language tree-sitter queries and grammar/parser caching, used only by
-# parsing.py's parse_definitions().
-
 from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache

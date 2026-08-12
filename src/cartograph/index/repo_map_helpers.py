@@ -1,7 +1,3 @@
-# src/cartograph/index/repo_map_helpers.py
-# Per-file symbol extraction and file-tree building, used only by
-# repo_map.py's build_repo_map().
-
 from __future__ import annotations
 from pathlib import Path
 

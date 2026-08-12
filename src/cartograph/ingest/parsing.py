@@ -1,7 +1,3 @@
-# src/cartograph/ingest/parsing.py
-# One tree-sitter parse per file gives the exact byte range of every
-# definition, so chunker.py can chunk along real syntax boundaries.
-
 from __future__ import annotations
 
 from src.cartograph.ingest.parsing_helpers import (

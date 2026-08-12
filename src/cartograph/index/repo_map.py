@@ -1,7 +1,3 @@
-# src/cartograph/index/repo_map.py
-# A compact structural skeleton of the repo: file tree + every symbol with
-# its signature but no bodies, so the agent can reason cheaply.
-
 from __future__ import annotations
 from dataclasses import dataclass, field
 

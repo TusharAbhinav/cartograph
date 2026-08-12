@@ -1,7 +1,3 @@
-# src/cartograph/index/graph.py
-# Who imports what, and who calls what — turns "find a function" into
-# "trace how auth flows through the system"; needs reachability, not similarity.
-
 from __future__ import annotations
 from dataclasses import dataclass, field
 from src.cartograph.index.graph_helpers import (

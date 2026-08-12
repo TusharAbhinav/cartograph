@@ -1,7 +1,3 @@
-# src/cartograph/ingest/chunker.py
-# Splits each source file into structural chunks, not arbitrary character
-# windows, using LangChain's language-aware splitter where supported.
-
 from __future__ import annotations
 
 from src.cartograph.ingest.chunker_helpers import LANGUAGE_MAP, chunk_fallback, chunk_structural

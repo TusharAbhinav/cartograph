@@ -1,7 +1,3 @@
-# src/cartograph/ingest/chunker_helpers.py
-# The two splitting strategies (structural / fallback) and the shared
-# assembly logic, used only by chunker.py's chunk_file().
-
 from __future__ import annotations
 import hashlib
 
@@ -77,8 +73,6 @@ def chunk_structural(file: SourceFile) -> list[Chunk]:
 
 
 def chunk_fallback(file: SourceFile) -> list[Chunk]:
-    # For languages LangChain doesn't support: a plain recursive char
-    # splitter with overlap.
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=1000,
         chunk_overlap=200,

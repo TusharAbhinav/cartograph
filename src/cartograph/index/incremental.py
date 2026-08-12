@@ -1,7 +1,3 @@
-# src/cartograph/index/incremental.py
-# Uses git to find which files changed since the last indexed commit and
-# only re-chunk/re-embed those, instead of reprocessing the whole repo.
-
 from __future__ import annotations
 
 import json

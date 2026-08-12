@@ -1,7 +1,3 @@
-# src/cartograph/index/store.py
-# Embeds each code chunk with Voyage's code-specialized embeddings and
-# stores it in Chroma, persisted so embedding happens once and gets reused.
-
 from __future__ import annotations
 
 import chromadb

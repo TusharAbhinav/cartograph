@@ -1,7 +1,3 @@
-# src/cartograph/index/incremental_helpers.py
-# Parsing for `git diff --name-status` output, used only by
-# incremental.py's compute_changeset().
-
 from __future__ import annotations
 
 

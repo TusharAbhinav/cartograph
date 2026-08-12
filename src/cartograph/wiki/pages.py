@@ -1,15 +1,12 @@
-# src/cartograph/wiki/pages.py
-# For each planned page: investigate with the agent, write the page, link
-# every claim to real file:line. Checkpoints after every page.
-
 from __future__ import annotations
 import re
 import traceback
-from src.cartograph.wiki.planner import WikiPage
 from src.cartograph.agent.runner import AgentRunner
 from src.cartograph.agent.budget import (
     UsageLimitReached, ResumeState, JsonResumeStore, parse_reset_time,
 )
+from src.cartograph.prompts import WIKI_SYSTEM_PROMPT, page_question
+from src.cartograph.wiki.planner import WikiPage
 from src.cartograph.wiki.pages_helpers import (
     GeneratedPage,
     WikiGenerationResult,
@@ -22,141 +19,10 @@ from src.cartograph.wiki.pages_helpers import (
 
 __all__ = [
     "GeneratedPage", "WikiGenerationResult", "generate_all", "generate_page",
-    "page_question", "repair_page_links", "strip_dashes", "unpack_colon_lists",
+    "repair_page_links", "strip_dashes", "unpack_colon_lists",
 ]
 
 OPERATION_NAME = "wiki_generation"
-
-
-def page_question(page: WikiPage, siblings: list[str] | None = None) -> str:
-    parts = [
-        f'Write the "{page.title}" page of this repository\'s wiki.',
-        f"It should explain: {page.purpose}.",
-        "",
-        "STRUCTURE",
-        "A reader should be able to stop after the first two sections and "
-        "already know what this subsystem is and where it lives. Order the "
-        "page so that is true.",
-        "",
-        "1. SUMMARY. One to three sentences, no heading, no citation. What "
-        "this is and why it matters. Not a list of what the page will cover.",
-        "2. `## At a glance`. A table of the moving parts, one row each: "
-        "| Component | Location | Responsibility |. This is where file paths "
-        "belong, so the prose does not have to carry them. Include it only "
-        "with three or more real rows.",
-        "3. THE SUBSTANCE, in `##` sections named after behaviour, never "
-        "after a file or class. Explain how it works, what the key functions "
-        "and classes are for, and why it is built this way.",
-        "4. `## Runtime flow`, when execution order is not obvious: a "
-        "numbered list of the steps a request, job or startup actually takes. "
-        "The reader should not have to reconstruct the order from paragraphs.",
-        "5. `## Configuration`, when configuration changes runtime behaviour: "
-        "a | Variable | Used by | Purpose | table. Never print secrets.",
-        "6. `## Implementation notes`, for the small findings worth knowing "
-        "but not worth a section: import-time side effects, legacy values, "
-        "hardcoded paths, surprising failure behaviour, concurrency "
-        "constraints. Write each as a blockquote callout:",
-        "",
-        "> **Note**: importing the consumer module starts polling. There is "
-        "no explicit start() call.",
-        "",
-        "Every section above is OPTIONAL except the summary and the "
-        "substance. Drop a section rather than pad it. An 'At a glance' "
-        "table with two rows, or a 'Configuration' section listing one "
-        "variable nothing reads, makes the page worse.",
-        "",
-        "SOURCES ONCE PER SECTION, NOT PER SENTENCE",
-        "Close each `##` section with a single line in EXACTLY this form, "
-        "with the bold marker and each reference in backticks:",
-        "",
-        "**Sources:** `path/to/file.ts:12-48`, `path/to/other.ts:90-104`",
-        "",
-        "That exact shape matters twice over. The reader's UI turns a "
-        "backticked `path:start-end` into a clickable source link, and the "
-        "automated style check treats a line beginning `**Sources:**` as "
-        "exempt from the prose rules, so paths there cost you nothing.",
-        "",
-        "covering everything that section drew on. Write it exactly in that "
-        "`path:start-end` form: the reader's UI turns that spelling, and only "
-        "that spelling, into a clickable source link, and the same ranges must "
-        "appear in the citations you submit.",
-        "",
-        "Do NOT attach a citation to individual sentences or clauses. That "
-        "requirement is what turns pages into transcripts: if every clause has "
-        "to point at a line range, you end up writing one clause per statement "
-        "in the file, in file order. The section-level line frees a paragraph "
-        "to make ONE point that spans many lines of code, or none at all.",
-        "",
-        "ONE IDEA PER PARAGRAPH",
-        "Keep paragraphs to two or three sentences, each making a single "
-        "point, then start a new one. A paragraph that sweeps through several "
-        "files or several methods is doing the work of a list or a table.",
-        "",
-        "Across the whole PAGE, draw on at least four different files and cite "
-        "all of them. This is a floor for the page, never a quota for a "
-        "paragraph: breadth of research must not become density of prose.",
-        "",
-        "DIAGRAMS",
-        "Include at least one mermaid diagram, and more wherever they earn "
-        "their place: architecture, data flow, a request or job lifecycle, a "
-        "state machine, a class or type hierarchy. Put each in a ```mermaid "
-        "fenced block, with a sentence before it saying what it shows.",
-        "",
-        "Rules that keep them readable:",
-        "- Use `graph TD` (top down) for flow diagrams. Never `graph LR`: a "
-        "wide diagram does not fit a documentation column.",
-        "- Keep node labels to 3-4 words.",
-        "- Put the real file or symbol name in a node where it helps, so the "
-        "diagram doubles as an index into the code.",
-        "- For sequence diagrams start with `sequenceDiagram`, declare every "
-        "participant up front, and label arrows with a colon: `A->>B: Label`.",
-        "- Draw only what the code shows. A diagram is a claim like any other.",
-    ]
-    if page.relevant_files:
-        parts.append("")
-        parts.append("START HERE")
-        parts.append(
-            "These files were chosen for this page when the wiki was planned: "
-            + ", ".join(page.relevant_files)
-            + ". Read them before searching. Any README or docs among them "
-            "explain this topic in the maintainers' own words, which is better "
-            "material than the code alone. Search for more once you know what "
-            "is missing."
-        )
-    if siblings:
-        others = ", ".join(f'"{t}"' for t in siblings if t != page.title)
-        if others:
-            parts.append("")
-            parts.append("LINKING TO OTHER PAGES")
-            if page.related_pages:
-                chosen = ", ".join(
-                    f'"{t}"' for t in page.related_pages if t != page.title
-                )
-                parts.append(
-                    f"Link to these, chosen for this page when the wiki was "
-                    f"planned: {chosen}. Every one of them should appear in the "
-                    f"'Related pages:' line. Other pages exist ({others}) and "
-                    f"you may link them inline where you genuinely defer to "
-                    f"them, but do not list them all."
-                )
-            else:
-                parts.append(f"Other pages in this wiki: {others}.")
-            parts.append(
-                "Link to them instead of re-explaining their topic. Write the "
-                "link as [Page Title](<Page Title>), with the title inside "
-                "angle brackets. The angle brackets are required: a markdown "
-                "link target cannot contain spaces without them, so "
-                "[Data Layer](Data Layer) renders as dead literal text while "
-                "[Data Layer](<Data Layer>) works. Do not invent a path, slug "
-                "or .md extension. Link inline wherever you defer to another "
-                "page, and end the page with a `## Related pages` section "
-                "listing the neighbours a reader would want next. Naming the "
-                "boundary is what keeps the wiki from repeating itself: say "
-                "in one clause what the other page covers, then stop."
-            )
-    if page.seed_queries:
-        parts.append(f"Start by investigating: {', '.join(page.seed_queries)}.")
-    return "\n".join(parts)
 
 
 _DASH_RUN = re.compile(r"\s*[—–]\s*")
@@ -230,7 +96,7 @@ def repair_page_links(text: str, titles: list[str]) -> str:
 
 def generate_page(page: WikiPage, runner: AgentRunner,
                   siblings: list[str] | None = None) -> GeneratedPage:
-    answer = runner.ask(page_question(page, siblings))
+    answer = runner.ask(page_question(page, siblings), system_prompt=WIKI_SYSTEM_PROMPT)
     # unpack_colon_lists() is deliberately not applied here — it corrupted a
     # real page once (bullets injected mid-table) and has no safe fallback.
     body = strip_dashes(strip_leading_title(answer.text, page.title))

@@ -1,6 +1,3 @@
-# src/cartograph/orchestrator_helpers.py
-# Small predicate used only by Orchestrator._invalidate_wiki().
-
 from __future__ import annotations
 
 

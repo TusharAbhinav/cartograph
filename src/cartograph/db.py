@@ -1,7 +1,3 @@
-# src/cartograph/db.py
-# What survives a restart: the repo registry, index state, generated wiki,
-# and resume checkpoints. Chroma already persists embeddings.
-
 from __future__ import annotations
 
 import json

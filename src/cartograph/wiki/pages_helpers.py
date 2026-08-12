@@ -1,7 +1,3 @@
-# src/cartograph/wiki/pages_helpers.py
-# Result dataclasses, checkpoint (de)serialization, and small text helpers
-# used only by pages.py.
-
 from __future__ import annotations
 import re
 from dataclasses import dataclass, field

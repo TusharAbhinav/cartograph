@@ -1,6 +1,3 @@
-# src/cartograph/wiki/diagrams_helpers.py
-# Import-target resolution and id sanitizing used only by diagrams.py.
-
 from __future__ import annotations
 
 import posixpath

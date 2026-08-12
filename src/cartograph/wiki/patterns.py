@@ -1,7 +1,3 @@
-# src/cartograph/wiki/patterns.py
-# Design-pattern/decision detection: cheap structural signals from the graph
-# as evidence, combined with an LLM naming pass. Not wired into the wiki yet.
-
 from __future__ import annotations
 from dataclasses import dataclass, field
 from src.cartograph.index.graph import CodeGraph

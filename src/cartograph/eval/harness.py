@@ -1,7 +1,3 @@
-# src/cartograph/eval/harness.py
-# A golden set of questions on a known repo, measuring retrieval recall,
-# groundedness rate, and cost per query. Not yet implemented.
-
 from __future__ import annotations
 from dataclasses import dataclass, field
 

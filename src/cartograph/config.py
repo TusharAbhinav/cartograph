@@ -1,6 +1,3 @@
-# src/cartograph/config.py
-# Central settings (reference infra — not a module you implement).
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

@@ -1,6 +1,3 @@
-# src/cartograph/models.py
-# Shared typed models every module speaks in. Reference — read, don't reimplement.
-
 from __future__ import annotations
 from enum import Enum
 from pydantic import BaseModel, Field

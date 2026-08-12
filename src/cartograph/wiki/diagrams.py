@@ -1,7 +1,3 @@
-# src/cartograph/wiki/diagrams.py
-# Mermaid diagrams built from the real call/import graph, never hallucinated
-# by the LLM, so the boxes and arrows reflect actual code relationships.
-
 from __future__ import annotations
 
 from src.cartograph.index.graph import CodeGraph

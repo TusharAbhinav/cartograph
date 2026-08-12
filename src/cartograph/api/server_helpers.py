@@ -1,6 +1,3 @@
-# src/cartograph/api/server_helpers.py
-# Ignore-file resolution/writing used only by the /ignore and /index endpoints.
-
 from __future__ import annotations
 from pathlib import Path
 

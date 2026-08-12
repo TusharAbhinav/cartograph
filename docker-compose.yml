@@ -1,0 +1,14 @@
+services:
+  cartograph:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Persists the SQLite db, Chroma embeddings, cloned repos, and resume
+      # checkpoints across restarts — re-indexing costs real API usage.
+      - cartograph-data:/app/.cartograph
+
+volumes:
+  cartograph-data:

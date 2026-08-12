@@ -61,6 +61,26 @@ hoping. The same loop backs both `/ask` and wiki-page generation.
 
 ## Running it
 
+### Docker
+
+```
+cp .env.example .env   # set VOYAGE_API_KEY and ANTHROPIC_API_KEY
+docker compose up --build
+```
+
+Open [localhost:8000](http://localhost:8000) — one container serves both
+the API and the built frontend. There's no interactive Claude Code login
+inside a container, so `ANTHROPIC_API_KEY` is required, not optional, for
+Docker. The SQLite db, Chroma embeddings, and any repos cloned from a git
+URL persist in a named volume (`cartograph-data`) across restarts.
+
+To index a repo already on your machine rather than a git URL, bind-mount
+it into the container and point `POST /index` at the mounted path — add a
+line like `- ~/code:/host-code:ro` under `volumes:` in
+`docker-compose.yml`, then index `/host-code/<your-repo>`.
+
+### Without Docker
+
 Backend:
 
 ```

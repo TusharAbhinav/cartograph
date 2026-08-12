@@ -7,6 +7,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
@@ -321,3 +323,19 @@ def source(
         "total_lines": len(lines),
         "code": "\n".join(lines[first_line - 1:last_line]),
     }
+
+
+# Serves the built frontend (`web/dist`, from `npm run build`) when present,
+# so a single container can run the whole app with no separate frontend
+# process or CORS setup. A no-op in normal dev — `web/dist` only exists
+# after a build, and the Vite dev server is used instead.
+#
+# Registered last: FastAPI/Starlette matches routes in registration order,
+# so every API route above still wins over this catch-all for its own path.
+_WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
+if _WEB_DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=_WEB_DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def spa(full_path: str):
+        return FileResponse(_WEB_DIST / "index.html")

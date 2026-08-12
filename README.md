@@ -4,6 +4,11 @@ Cartograph reads a repository and writes the documentation nobody had time
 to write. Every sentence links to the code it came from, so you can check
 any of it in one click.
 
+Built on the **Claude Agent SDK**: the same investigation loop that
+generates every wiki page also answers ad-hoc questions, running as a real
+agent — plan, call a tool, observe, decide what to look at next — over a
+handful of precise navigation tools, not a single fixed-context prompt.
+
 ![Landing page](assets/landing.jpg)
 
 ## What it does
@@ -17,7 +22,8 @@ any of it in one click.
 - **Diagrams come from the real import/call graph**, not a guess — every
   edge in a module-dependency diagram is an import that actually exists.
 - **Ask questions**, get an answer with a live tool trace and a
-  groundedness verdict, so you can see how the agent got there.
+  groundedness verdict, so you can see how the Claude Agent SDK investigation
+  got there — not just the final answer.
 - **Incremental re-indexing.** After the first index, only files changed
   since the last commit get re-embedded.
 
@@ -34,15 +40,16 @@ repo  →  load + ignore rules  →  structural chunking  →  embed (Chroma)
                                          ↓
                           symbol map  +  call/import graph
                                          ↓
-                     agent investigates with 5 precise tools
+              Claude Agent SDK investigates with 5 precise tools
                                          ↓
               grounded answer  /  planned + written + cited wiki page
 ```
 
-The agent doesn't get raw filesystem access — it gets five precise tools
-(semantic search, find definition, find references, read a chunk, list
-structure) over a pre-built index, so it retrieves exactly what a question
-needs instead of dumping context and hoping.
+The agent doesn't get raw filesystem access — it runs on the Claude Agent
+SDK with five precise tools (semantic search, find definition, find
+references, read a chunk, list structure) over a pre-built index, so it
+retrieves exactly what a question needs instead of dumping context and
+hoping. The same loop backs both `/ask` and wiki-page generation.
 
 ## Running it
 

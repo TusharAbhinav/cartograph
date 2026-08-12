@@ -18,8 +18,6 @@ export function wikiPageBody(markdown: string): string {
   return markdown.replace(/^#\s+.*\n+/, "")
 }
 
-// One generated wiki page: title, a "Relevant source files" accordion, the
-// prose body with inline citations, and a "Sources:" row at the end.
 export function WikiPageView({
   page,
   diagram,
@@ -33,7 +31,6 @@ export function WikiPageView({
   pageTitles?: string[]
   onNavigate?: (title: string) => void
 }) {
-  // Distinct files backing this page, for the accordion.
   const files = Array.from(new Set(page.citations.map((c) => c.file_path))).sort()
 
   const body = wikiPageBody(page.markdown)
@@ -108,7 +105,6 @@ export function WikiPageView({
   )
 }
 
-// Shown while /wiki is still generating, or when it produced nothing.
 export function WikiEmpty({ message, hint }: { message: string; hint?: string }) {
   return (
     <div className="flex h-full items-center justify-center p-8 text-center">

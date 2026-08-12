@@ -12,8 +12,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 
-// One modal for both "switch to an already-indexed repo" and "index a new
-// one". Switching goes through POST /repos/switch (instant, no re-embedding).
 export function RepoSwitcher({
   currentRepo,
   onSwitched,

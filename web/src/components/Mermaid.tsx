@@ -2,9 +2,6 @@ import { useEffect, useId, useRef, useState } from "react"
 import type { Mermaid as MermaidApi } from "mermaid"
 import { AlertTriangle } from "lucide-react"
 
-// Renders Mermaid source (from wiki/diagrams.py) as SVG. mermaid is ~600kB
-// and most pages have no diagram, so it's imported dynamically on first use.
-
 let initialised = false
 let mermaidPromise: Promise<MermaidApi> | null = null
 

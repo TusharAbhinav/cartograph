@@ -6,10 +6,6 @@ import { CitationPill } from "@/components/CitationPill"
 import { extractHeadings, slugify } from "@/components/PageToc"
 import type { Citation } from "@/lib/api"
 
-// Renders a wiki page/answer as markdown: ```mermaid fences become real
-// diagrams, and "path/file.py:48" references become clickable CitationPills
-// — but only when they match a citation the backend already verified.
-
 // path-ish + ".ext" + ":line" with an optional "-endline"
 const REF_RE = /([\w./-]+\.\w+):(\d+)(?:-(\d+))?/g
 // Same shape, anchored to the whole string — for checking whether an

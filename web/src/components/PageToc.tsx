@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { cn } from "@/lib/utils"
 
-// The "On this page" column. Headings are parsed from the markdown, not
-// the DOM, so the list is available on first paint, not after layout.
-
 export interface Heading {
   depth: number
   text: string

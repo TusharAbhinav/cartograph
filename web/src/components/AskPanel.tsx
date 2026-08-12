@@ -21,9 +21,6 @@ function resetTimeLabel(resetAt: string | null) {
   return resetAt ? `Resets ~${new Date(resetAt).toLocaleTimeString()}.` : undefined
 }
 
-// The grounded Q&A panel: shows the agent's trace (which tools it called)
-// and the groundedness verdict + cost, not just an answer to trust blindly.
-
 interface Turn {
   id: number
   question: string

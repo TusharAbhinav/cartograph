@@ -2,8 +2,6 @@ import React from "react"
 import ReactDOM from "react-dom/client"
 import App from "./App"
 import { TooltipProvider } from "@/components/ui/tooltip"
-// Geist / Geist Mono — same family DeepWiki uses. Self-hosted via
-// @fontsource rather than a CDN link, so there's no external font request.
 import "@fontsource/geist-sans/400.css"
 import "@fontsource/geist-sans/500.css"
 import "@fontsource/geist-sans/600.css"

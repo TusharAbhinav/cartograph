@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/Logo"
 import { RepoSwitcher } from "@/components/RepoSwitcher"
 
-// Plain, theme-consistent top bar — matches the page instead of a
-// permanently-dark toolbar bolted onto a light page.
 export function AppHeader({
   status,
   dark,

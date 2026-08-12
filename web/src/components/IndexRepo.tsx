@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Logo } from "@/components/Logo"
 
-// The empty state: point cartograph at a repo. POST /index accepts either
-// a local directory path or a git URL, which it clones server-side first.
 export function IndexRepo({ onIndexed }: { onIndexed: (s: IndexSummary) => void }) {
   const [repo, setRepo] = useState("./src")
   const [busy, setBusy] = useState(false)

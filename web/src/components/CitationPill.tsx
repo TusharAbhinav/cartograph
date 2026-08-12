@@ -10,9 +10,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 
-// A claim is followed by a small pill naming its file:line. Clicking it
-// fetches that slice from GET /source so a reader can verify the claim.
-
 function lineLabel(c: Citation) {
   return c.end_line > c.start_line ? `${c.start_line}–${c.end_line}` : `${c.start_line}`
 }
@@ -129,7 +126,6 @@ export function CitationPill({
   )
 }
 
-// The "Sources:" row at the end of a section.
 export function SourcesRow({ citations }: { citations: Citation[] }) {
   if (!citations.length) return null
   return (
